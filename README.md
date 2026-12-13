@@ -112,7 +112,7 @@ nothing outside its own folder.
 | `tests/` | The test project, and the recorded endpoint responses and log records it runs against |
 | `tests/fixtures/usage/` | Dated, scrubbed captures of the quota endpoint, with their own README |
 | `tests/fixtures/codex/` | Dated Codex session-log records, scrubbed or made by hand, with their own README |
-| `scripts/` | The endpoint capture script and the icon generator, run by hand rather than by the app |
+| `scripts/` | The endpoint capture scripts (the quota endpoint, and the Codex usage endpoint spike) and the icon generator, run by hand rather than by the app |
 | `installer/` | The setup script, and the check script that verifies an install, upgrade, or uninstall on this machine |
 | `packaging/winget/` | The winget manifests, one folder per version, copied into `microsoft/winget-pkgs` to submit |
 | `specs/` | Feature specifications, technical plans, and task lists |
