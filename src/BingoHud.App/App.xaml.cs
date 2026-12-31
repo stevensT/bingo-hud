@@ -28,6 +28,7 @@ public partial class App : Application
 
     private UserSettings _settings = UserSettings.Default;
     private QuotaMonitor? _monitor;
+    private HudWindow? _hud;
     private DetailPanelWindow? _panel;
     private DateTimeOffset? _panelOpenedAt;
     private TrayIcon? _tray;
@@ -111,12 +112,13 @@ public partial class App : Application
         // has. The first-start question, when it was asked, had switched this off; see there.
         ShutdownMode = ShutdownMode.OnMainWindowClose;
 
-        MainWindow = new HudWindow(
-            _settings.Position,
-            position => Remember(_settings with { Position = position }),
+        // A drop is written down the moment it lands (AC-22); placing the HUD never is.
+        _hud = new HudWindow(
+            new HudMemory(_settings.Position, position => Remember(_settings with { Position = position })),
             _clock,
             HudReadout,
             OpenPanel);
+        MainWindow = _hud;
         MainWindow.Show();
 
         // The tray is the only route to the collapse and direction settings, and the only way to
@@ -261,7 +263,8 @@ public partial class App : Application
 
         return PanelReadout.ComposeAll(
             state, codex, _settings, Version, _clock.Now, culture: null, _lastRefresh, TimeZoneInfo.Local,
-            settingsNotice: _settingsNotice);
+            settingsNotice: _settingsNotice,
+            placementNotice: PlacementNotice.Describe(away: _hud?.AwayFromSaved == true));
     }
 
     /// <summary>

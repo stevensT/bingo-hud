@@ -17,8 +17,9 @@ public static class EdgeSnap
 {
     public const double Distance = 16;
 
-    // The area is whatever the caller passes. The shell passes the work area of the monitor the
-    // HUD is on, so the far edges of a second monitor snap like the primary's.
+    // The area is whatever the caller passes. HudMemory and HudPlacement pass the work area of
+    // the monitor nearest the HUD's corner, so the far edges of a second monitor snap like the
+    // primary's.
     public static HudPosition Snap(HudPosition dropped, double width, double height, ScreenArea area)
     {
         var right = area.Left + area.Width;

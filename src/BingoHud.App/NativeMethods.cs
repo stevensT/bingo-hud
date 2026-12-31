@@ -35,8 +35,6 @@ internal static class NativeMethods
     [DllImport("dwmapi.dll")]
     private static extern int DwmSetWindowAttribute(IntPtr hWnd, int attribute, ref int value, int size);
 
-    private const uint MONITOR_DEFAULTTONEAREST = 2;
-
     [StructLayout(LayoutKind.Sequential)]
     private struct MONITORINFO
     {
@@ -46,35 +44,67 @@ internal static class NativeMethods
         public uint dwFlags;
     }
 
-    [DllImport("user32.dll")]
-    private static extern IntPtr MonitorFromPoint(POINT pt, uint dwFlags);
-
     [DllImport("user32.dll", EntryPoint = "GetMonitorInfoW")]
     private static extern bool GetMonitorInfo(IntPtr hMonitor, ref MONITORINFO lpmi);
 
-    /// <summary>
-    /// The work area of the monitor under the window's top-left corner, in physical pixels:
-    /// that monitor's rectangle minus the taskbar and any app bars. The nearest monitor if the
-    /// corner is on none. Null if Windows cannot say, which it can during a display change.
-    ///
-    /// <para>
-    /// The corner rather than the window, because the window is what has just changed size.
-    /// Asked by whole window, a HUD grown across the seam between two monitors would belong to
-    /// whichever held more of it, and be pulled fully onto the neighbour.
-    /// </para>
-    /// </summary>
-    public static (int Left, int Top, int Right, int Bottom)? WorkAreaAtCornerOf(IntPtr hwnd)
-    {
-        GetWindowRect(hwnd, out var r);
-        var monitor = MonitorFromPoint(new POINT { X = r.Left, Y = r.Top }, MONITOR_DEFAULTTONEAREST);
-        var info = new MONITORINFO { cbSize = (uint)Marshal.SizeOf<MONITORINFO>() };
+    private const uint MONITORINFOF_PRIMARY = 1;
 
-        if (monitor == IntPtr.Zero || !GetMonitorInfo(monitor, ref info))
+    private const int WM_SETTINGCHANGE = 0x001A;
+    private const int WM_DISPLAYCHANGE = 0x007E;
+    private const int SPI_SETWORKAREA = 0x002F;
+
+    /// <summary>
+    /// Whether a window message says the monitors changed: one connected, disconnected, or
+    /// changed resolution or arrangement (<c>WM_DISPLAYCHANGE</c>), or a work area moved, as when
+    /// the taskbar settles on a monitor that has just appeared (<c>WM_SETTINGCHANGE</c> with
+    /// <c>SPI_SETWORKAREA</c>). Both are broadcast to every top-level window.
+    /// </summary>
+    public static bool IsMonitorChange(int message, IntPtr wParam) =>
+        message == WM_DISPLAYCHANGE
+        || (message == WM_SETTINGCHANGE && wParam.ToInt64() == SPI_SETWORKAREA);
+
+    private delegate bool MonitorEnumProc(IntPtr hMonitor, IntPtr hdcMonitor, ref RECT lprcMonitor, IntPtr dwData);
+
+    [DllImport("user32.dll")]
+    private static extern bool EnumDisplayMonitors(IntPtr hdc, IntPtr lprcClip, MonitorEnumProc lpfnEnum, IntPtr dwData);
+
+    /// <summary>One monitor as Windows reports it, in physical pixels.</summary>
+    public readonly record struct MonitorPixels(
+        int Left, int Top, int Right, int Bottom,
+        int WorkLeft, int WorkTop, int WorkRight, int WorkBottom,
+        bool IsPrimary);
+
+    /// <summary>
+    /// Every connected monitor: its rectangle, its work area (the rectangle minus the taskbar and
+    /// any app bars) and whether it is the primary, in physical pixels and in the order Windows
+    /// lists them. Empty if Windows cannot say, which it can during a display change; the caller
+    /// decides what stands in.
+    /// </summary>
+    public static IReadOnlyList<MonitorPixels> Monitors()
+    {
+        var found = new List<MonitorPixels>();
+
+        bool Add(IntPtr monitor, IntPtr hdc, ref RECT bounds, IntPtr data)
         {
-            return null;
+            var info = new MONITORINFO { cbSize = (uint)Marshal.SizeOf<MONITORINFO>() };
+            if (GetMonitorInfo(monitor, ref info))
+            {
+                found.Add(new MonitorPixels(
+                    info.rcMonitor.Left, info.rcMonitor.Top, info.rcMonitor.Right, info.rcMonitor.Bottom,
+                    info.rcWork.Left, info.rcWork.Top, info.rcWork.Right, info.rcWork.Bottom,
+                    (info.dwFlags & MONITORINFOF_PRIMARY) != 0));
+            }
+
+            // A monitor Windows cannot describe is skipped, not fatal: the rest still place the HUD.
+            return true;
         }
 
-        return (info.rcWork.Left, info.rcWork.Top, info.rcWork.Right, info.rcWork.Bottom);
+        if (!EnumDisplayMonitors(IntPtr.Zero, IntPtr.Zero, Add, IntPtr.Zero))
+        {
+            return [];
+        }
+
+        return found;
     }
 
     /// <summary>

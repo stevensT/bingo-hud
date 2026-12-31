@@ -76,7 +76,8 @@ when Codex was last used; one Bingo could not read loses its colours and says wh
 **Nothing leaves your machine.** The only network call is Claude's, to the quota endpoint. Your
 Claude token is never logged, copied, or transmitted anywhere else. Codex's logs hold your
 conversations: Bingo picks out only the lines carrying usage figures, keeps only those figures,
-and reads, stores, or sends nothing else from them. There is no telemetry.
+and stores or sends nothing else from them. There is no telemetry. The
+[privacy policy](PRIVACY.md) covers all of this in full.
 
 ## Requirements
 

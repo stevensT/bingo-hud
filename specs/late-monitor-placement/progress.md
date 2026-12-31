@@ -1,7 +1,7 @@
 # Late Monitor Placement — Progress
 
 updated: 2026-11-11
-status: Phase 1 checkpoint passed
+status: Phase 2 checkpoint passed; checks by hand pending
 blockers: none
 next_session: continue from the first incomplete task in tasks.md
 
@@ -31,4 +31,16 @@ notes:
 - 1.3's no-save rule was proven against a deliberate mutation: `HudMemory.Place` calling the save failed both no-save tests, and was reverted.
 - 1.4's argument went on `PanelReadout.ComposeAll`, where `settingsNotice` already is, not on `Compose` as the plan first said; plan and task text corrected.
 - `HudPlacement.Inset` now exists in Core beside the window's own copy; 2.2 removes the window's.
+issues: none
+
+### CP: Phase 2 Shell — 2026-11-11
+tests: 1786 pass / 0 fail / 0 skip
+build: pass, 0 warnings (`dotnet clean`, `dotnet build`, `dotnet test --no-build`)
+done: 2.1, 2.2, 2.3
+criteria_met: AC-1 to AC-8 in code; AC-1, AC-2 and AC-6 on a real desk wait on the Build Verification checks by hand
+notes:
+- 2.1 and 2.2 test-first suspended as planned; `InteropSeamTests` still pass, so every Win32 call stays in `NativeMethods`.
+- The window's own `Inset`, `Screens`, `WorkAreaUnderHud` and the native `WorkAreaAtCornerOf` and `MonitorFromPoint` were removed; the `deferred:` note on per-monitor DPI moved to `HudWindow.Monitors`.
+- The change hook is attached on `Loaded`, after the first placement, so a change before then cannot place a HUD that has no size yet.
+- `AwayFromSaved` is set by each placement and cleared by a drop, as AC-6 says, rather than recomputed from the drop: a drop is where the user left the HUD by definition.
 issues: none

@@ -11,6 +11,14 @@ session logs, anything below `1.0.0` should be treated as liable to break when e
 
 ## [Unreleased]
 
+### Fixed
+- The HUD now goes back to where you left it when a monitor connects after Bingo has started.
+  Before, if Bingo started at sign-in before one of your monitors was connected, it moved the
+  HUD onto another monitor and left it there for the day. Bingo now places the HUD again
+  whenever the monitors change, and the detail panel says so while the HUD is away from its
+  spot because that spot's monitor is not connected. Your saved spot is never changed by
+  this; only dragging the HUD changes it.
+
 ## [0.6.0] - 2026-11-11
 
 A fix for Claude readings, released as a minor version because it changes how the usage

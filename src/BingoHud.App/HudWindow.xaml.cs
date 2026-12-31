@@ -11,15 +11,22 @@ using BingoHud.Core.Usage;
 namespace BingoHud.App;
 
 /// <summary>
-/// The always-on-top readout. Frameless and draggable (AC-19); reports where it was dropped so
-/// the position survives a restart (AC-22); click-through until the cursor rests on it (AC-21).
-/// Shows the lines Core decides, re-read once a second (AC-1 through AC-3). A click that does
-/// not move it opens the detail panel (AC-23).
+/// The always-on-top readout. Frameless and draggable (AC-19); hands each drop to
+/// <see cref="HudMemory"/>, which writes it down so the position survives a restart (AC-22);
+/// click-through until the cursor rests on it (AC-21). Shows the lines Core decides, re-read
+/// once a second (AC-1 through AC-3). A click that does not move it opens the detail panel
+/// (AC-23).
 /// </summary>
+/// <remarks>
+/// Placed from the saved spot at startup and again whenever the monitors change, so a HUD moved
+/// off a monitor that was not connected yet goes back once it is (late-monitor-placement). Where
+/// it goes is decided in Core; this window lists the monitors and moves.
+/// </remarks>
 public partial class HudWindow : Window
 {
-    // Outside the snap distance, so a fresh HUD does not jump flush on its first nudge.
-    private const double Inset = EdgeSnap.Distance + 8;
+    // A monitor connecting sends several change messages, and the work areas can lag the first.
+    // Placing once, this long after the last, places on a settled layout.
+    private static readonly TimeSpan MonitorSettle = TimeSpan.FromSeconds(1);
 
     private static readonly Brush SolidEdge = new SolidColorBrush(Color.FromArgb(0xB0, 0xFF, 0xFF, 0xFF));
     private static readonly Brush Dim = new SolidColorBrush(Color.FromArgb(0x99, 0xFF, 0xFF, 0xFF));
@@ -63,28 +70,26 @@ public partial class HudWindow : Window
     private static FontWeight SeverityWeight(Severity severity) =>
         severity is Severity.Critical or Severity.RateLimited ? FontWeights.SemiBold : FontWeights.Normal;
 
-    private readonly HudPosition? _remembered;
-    private readonly Action<HudPosition> _moved;
+    private readonly HudMemory _memory;
     private readonly IClock _clock;
     private readonly Func<Hud> _readout;
     private readonly Action _openPanel;
     private readonly DwellPolicy _dwell = new();
     private readonly DispatcherTimer _cursorWatch = new() { Interval = TimeSpan.FromMilliseconds(50) };
     private readonly DispatcherTimer _readoutWatch = new() { Interval = TimeSpan.FromSeconds(1) };
+    private readonly DispatcherTimer _monitorWatch = new() { Interval = MonitorSettle };
     private Hud? _shown;
     private IntPtr _hwnd;
     private bool _solid;
 
     public HudWindow(
-        HudPosition? remembered,
-        Action<HudPosition> moved,
+        HudMemory memory,
         IClock clock,
         Func<Hud> readout,
         Action openPanel)
     {
         InitializeComponent();
-        _remembered = remembered;
-        _moved = moved;
+        _memory = memory;
         _clock = clock;
         _readout = readout;
         _openPanel = openPanel;
@@ -110,7 +115,7 @@ public partial class HudWindow : Window
         // Placed before the first frame when there is something to place it at. Whether it
         // still fits on the current screens needs the rendered size, so that check waits for
         // Loaded and moves the window only if it has to.
-        if (remembered is { } p)
+        if (memory.Saved is { } p)
         {
             Left = p.Left;
             Top = p.Top;
@@ -122,8 +127,37 @@ public partial class HudWindow : Window
             _readoutWatch.Start();
             // Only after placement: a resize before Loaded is layout settling, not text changing.
             SizeChanged += (_, _) => StayOnScreen();
+            // Also only after placement, so a change before it cannot place a HUD with no size.
+            HwndSource.FromHwnd(_hwnd).AddHook(WatchMonitors);
         };
+        _monitorWatch.Tick += (_, _) =>
+        {
+            _monitorWatch.Stop();
+            Restore();
+        };
+        Closed += (_, _) => _monitorWatch.Stop();
         MouseLeftButtonDown += (_, _) => Press();
+    }
+
+    /// <summary>
+    /// Whether the HUD is somewhere other than where the user left it because that spot is on no
+    /// connected monitor (late-monitor-placement AC-6). Set by each placement, cleared by a drop.
+    /// </summary>
+    public bool AwayFromSaved { get; private set; }
+
+    /// <summary>
+    /// Restarts the settle timer on every monitor change, so the HUD is placed once, a second
+    /// after the last of a burst. Lets every message through.
+    /// </summary>
+    private IntPtr WatchMonitors(IntPtr hwnd, int message, IntPtr wParam, IntPtr lParam, ref bool handled)
+    {
+        if (NativeMethods.IsMonitorChange(message, wParam))
+        {
+            _monitorWatch.Stop();
+            _monitorWatch.Start();
+        }
+
+        return IntPtr.Zero;
     }
 
     /// <summary>
@@ -325,23 +359,16 @@ public partial class HudWindow : Window
         Lines.Children.Add(element);
     }
 
+    /// <summary>
+    /// Puts the HUD where <see cref="HudPlacement.Place"/> says for the monitors connected now:
+    /// at startup, and a second after the monitors last changed. Never saves; only a drop does.
+    /// </summary>
     private void Restore()
     {
-        if (_remembered is { } p && HudPlacement.Fits(p, ActualWidth, ActualHeight, Screens()))
-        {
-            // Snapped as well as restored, so a parked HUD that drifted a pixel past its edge
-            // since last run comes back flush rather than a pixel off. Then kept within the
-            // nearest monitor: Fits allows the gap between staggered monitors, and a HUD
-            // restored into one would be invisible until its text next changed size.
-            var area = WorkAreaUnderHud();
-            MoveTo(HudPlacement.KeepWithin(EdgeSnap.Snap(p, ActualWidth, ActualHeight, area), ActualWidth, ActualHeight, area));
-            return;
-        }
+        var placed = _memory.Place(ActualWidth, ActualHeight, Monitors());
 
-        // First run, or the remembered spot is on a monitor that is no longer there: the top
-        // right of the primary work area, clear of the taskbar wherever it is docked.
-        var work = PrimaryWorkArea();
-        MoveTo(new HudPosition(work.Left + work.Width - ActualWidth - Inset, work.Top + Inset));
+        MoveTo(placed.Position);
+        AwayFromSaved = placed.AwayFromSaved;
     }
 
     /// <summary>
@@ -358,7 +385,8 @@ public partial class HudWindow : Window
     private void StayOnScreen()
     {
         var current = new HudPosition(Left, Top);
-        var kept = HudPlacement.KeepWithin(current, ActualWidth, ActualHeight, WorkAreaUnderHud());
+        var work = HudPlacement.NearestMonitor(Left, Top, Monitors()).WorkArea;
+        var kept = HudPlacement.KeepWithin(current, ActualWidth, ActualHeight, work);
 
         if (kept != current)
         {
@@ -404,34 +432,47 @@ public partial class HudWindow : Window
             return;
         }
 
-        var snapped = EdgeSnap.Snap(new HudPosition(Left, Top), ActualWidth, ActualHeight, WorkAreaUnderHud());
-        MoveTo(snapped);
-        _moved(snapped);
+        // Snapped, saved at once, and the spot later placements start from. Wherever it lands is
+        // now where the user left it, so it is not away.
+        MoveTo(_memory.Drop(new HudPosition(Left, Top), ActualWidth, ActualHeight, Monitors()));
+        AwayFromSaved = false;
     }
 
     /// <summary>
-    /// The work area of the monitor the HUD's top-left corner is on, in WPF units; the primary
-    /// work area if Windows cannot say, which is what every caller used before there was a
-    /// per-monitor answer.
+    /// Every connected monitor in WPF units, or the primary work area standing in as the only
+    /// monitor if Windows cannot list them, which it can during a display change.
     /// </summary>
-    private ScreenArea WorkAreaUnderHud()
+    private IReadOnlyList<DisplayMonitor> Monitors()
     {
-        if (NativeMethods.WorkAreaAtCornerOf(_hwnd) is not var (left, top, right, bottom))
-        {
-            return PrimaryWorkArea();
-        }
-
         // deferred: physical pixels scaled through this window's DPI transform. The app declares
         // no per-monitor DPI awareness, so that transform is the system scale; a second monitor
-        // at a different scale gets a work area that is off by the ratio. A PerMonitorV2
+        // at a different scale gets rectangles that are off by the ratio. A PerMonitorV2
         // manifest, verified on a mixed-DPI desk, lifts it.
         var source = PresentationSource.FromVisual(this)
-            ?? throw new InvalidOperationException("The HUD has no window handle yet; the work area was asked before SourceInitialized.");
+            ?? throw new InvalidOperationException("The HUD has no window handle yet; the monitors were asked before SourceInitialized.");
         var toUnits = source.CompositionTarget.TransformFromDevice;
-        var topLeft = toUnits.Transform(new Point(left, top));
-        var bottomRight = toUnits.Transform(new Point(right, bottom));
 
-        return new ScreenArea(topLeft.X, topLeft.Y, bottomRight.X - topLeft.X, bottomRight.Y - topLeft.Y);
+        ScreenArea InUnits(int left, int top, int right, int bottom)
+        {
+            var topLeft = toUnits.Transform(new Point(left, top));
+            var bottomRight = toUnits.Transform(new Point(right, bottom));
+            return new ScreenArea(topLeft.X, topLeft.Y, bottomRight.X - topLeft.X, bottomRight.Y - topLeft.Y);
+        }
+
+        var monitors = NativeMethods.Monitors()
+            .Select(m => new DisplayMonitor(
+                InUnits(m.Left, m.Top, m.Right, m.Bottom),
+                InUnits(m.WorkLeft, m.WorkTop, m.WorkRight, m.WorkBottom),
+                m.IsPrimary))
+            .ToList();
+
+        if (monitors.Count == 0)
+        {
+            var work = PrimaryWorkArea();
+            monitors.Add(new DisplayMonitor(work, work, IsPrimary: true));
+        }
+
+        return monitors;
     }
 
     private void MoveTo(HudPosition position)
@@ -439,12 +480,6 @@ public partial class HudWindow : Window
         Left = position.Left;
         Top = position.Top;
     }
-
-    private static ScreenArea Screens() => new(
-        SystemParameters.VirtualScreenLeft,
-        SystemParameters.VirtualScreenTop,
-        SystemParameters.VirtualScreenWidth,
-        SystemParameters.VirtualScreenHeight);
 
     private static ScreenArea PrimaryWorkArea()
     {

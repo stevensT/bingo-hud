@@ -51,10 +51,10 @@ These run in sequence: each builds on the one before, all in `Core/Display`.
 
 These run in sequence: all touch the HUD window or what it calls.
 
-- [ ] 2.1 Add `NativeMethods.Monitors()` through `EnumDisplayMonitors` and `GetMonitorInfo`,
+- [x] 2.1 Add `NativeMethods.Monitors()` through `EnumDisplayMonitors` and `GetMonitorInfo`,
       returning bounds, work area and the primary flag in physical pixels. Test-first suspended:
       no harness for Win32 (see the plan). `InteropSeamTests` must still pass. (AC-1)
-- [ ] 2.2 Wire the HUD window. Take a `HudMemory` in place of `remembered` and `moved`; convert
+- [x] 2.2 Wire the HUD window. Take a `HudMemory` in place of `remembered` and `moved`; convert
       the monitor list to WPF units, falling back to the primary work area as a single monitor
       when the list is empty; make `Restore`, `Press` and `StayOnScreen` use `HudMemory` and
       `HudPlacement` with that list; hook `WM_DISPLAYCHANGE` and `WM_SETTINGCHANGE` with
@@ -63,16 +63,16 @@ These run in sequence: all touch the HUD window or what it calls.
       `Remember` as its save, and pass the notice into the panel content; show it in
       `DetailPanelWindow` beside `SettingsNotice`. Test-first suspended as in 2.1; Core decides
       everything this passes along. (AC-1 to AC-6)
-- [ ] 2.3 Update the doc comments that describe placement as a startup-only check: `HudWindow`'s
+- [x] 2.3 Update the doc comments that describe placement as a startup-only check: `HudWindow`'s
       class summary and `Restore`, `HudPlacement.Fits`, and the `StayOnScreen` remarks. Add a
       Fixed entry under Unreleased in `CHANGELOG.md`. (AC-8)
-- [ ] 2.4 Checkpoint: clean, build, full suite; audit marks; all acceptance criteria; record in
+- [x] 2.4 Checkpoint: clean, build, full suite; audit marks; all acceptance criteria; record in
       `progress.md`.
 
 ## Build Verification
 
-- [ ] `dotnet clean`, then `dotnet build` with zero warnings
-- [ ] `dotnet test`, all passing
+- [x] `dotnet clean`, then `dotnet build` with zero warnings
+- [x] `dotnet test`, all passing
 - [ ] Run the Debug build with all three monitors connected: the HUD comes up at its saved spot,
       and the panel shows no placement line
 - [ ] In Windows display settings, disconnect the portrait monitor: within a couple of seconds

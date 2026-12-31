@@ -23,8 +23,9 @@ public sealed record DisplayMonitor(ScreenArea Bounds, ScreenArea WorkArea, bool
 public sealed record Placement(HudPosition Position, bool AwayFromSaved);
 
 /// <summary>
-/// Where a HUD of a given size may sit: whether a remembered spot still counts as on screen,
-/// and where a HUD that outgrew its spot is pulled back to.
+/// Where a HUD of a given size may sit: where it is placed from its saved spot on the monitors
+/// connected now, which monitor a point belongs to, whether a saved spot still counts as on
+/// screen, and where a HUD that outgrew its spot is pulled back to.
 /// </summary>
 public static class HudPlacement
 {
@@ -108,9 +109,10 @@ public static class HudPlacement
     /// </para>
     /// <para>
     /// The screen area is the bounding box of all monitors, so a position in the gap between
-    /// two staggered monitors passes. The shell answers that by also running a restored
-    /// position through <see cref="KeepWithin"/> against the nearest monitor, so a HUD that
-    /// passes here is still pulled onto a real screen.
+    /// two staggered monitors passes, and so does one on a monitor that is missing while
+    /// monitors on either side of it are connected. <see cref="Place"/> answers both by also
+    /// running a saved position through <see cref="KeepWithin"/> against the nearest monitor,
+    /// so a HUD that passes here is still pulled onto a real screen, and by reporting it as away.
     /// </para>
     /// </summary>
     public static bool Fits(HudPosition position, double width, double height, ScreenArea screens) =>

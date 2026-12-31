@@ -99,6 +99,7 @@ public partial class DetailPanelWindow : Window
         ShowOrHide(PerModelCapsEmptyState, content.PerModelCapsEmptyState);
         ShowOrHide(RefreshNotice, content.RefreshNotice);
         ShowOrHide(SettingsNotice, content.SettingsNotice);
+        ShowOrHide(PlacementNotice, content.PlacementNotice);
 
         Facts.Children.Clear();
         Facts.RowDefinitions.Clear();
