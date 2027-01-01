@@ -1,9 +1,9 @@
 # Late Monitor Placement — Progress
 
 updated: 2027-01-01
-status: checks by hand passed; reviewed, with issues #1, #3 and #4 fixed; final checkpoint pending
+status: checks by hand passed; reviewed, with issues #1, #3 and #4 fixed; complete
 blockers: none
-next_session: the final checkpoint in tasks.md, then 0.6.1
+next_session: release 0.6.1, then the sign-in check: install it and restart
 
 ## How it was found
 
@@ -77,3 +77,14 @@ notes:
 - The change hook is attached on `Loaded`, after the first placement, so a change before then cannot place a HUD that has no size yet.
 - `AwayFromSaved` is set by each placement and cleared by a drop, as AC-6 says, rather than recomputed from the drop: a drop is where the user left the HUD by definition.
 issues: none
+
+### CP: Final — 2027-01-01
+tests: 1791 pass / 0 fail / 0 skip
+build: pass, 0 warnings (`dotnet clean`, `dotnet build`, `dotnet test --no-build`)
+startup: `scripts/check-startup.ps1` passes, and fails on all three copies of 2fee068, the version in issue #1
+done: Build Verification; review findings resolved or deferred in `tasks.md`
+criteria_met: AC-1 to AC-8. AC-1, AC-2, AC-4 and AC-6 also checked by hand on the three-monitor desk
+notes:
+- Left for the 0.6.1 release: install it, restart, and see that the HUD comes up at its saved spot after sign-in.
+- Issue #3's fix is covered by tests and was not checked on screen; issue #4's was checked with the HUD at the portrait monitor's left edge.
+issues: none open

@@ -141,7 +141,7 @@ nothing outside its own folder.
 | `tests/` | The test project, and the recorded endpoint responses and log records it runs against |
 | `tests/fixtures/usage/` | Dated, scrubbed captures of the quota endpoint, with their own README |
 | `tests/fixtures/codex/` | Dated Codex session-log records, scrubbed or made by hand, with their own README |
-| `scripts/` | The endpoint capture scripts (the quota endpoint, and the Codex usage endpoint spike) and the icon generator, run by hand rather than by the app |
+| `scripts/` | The endpoint capture scripts (the quota endpoint, and the Codex usage endpoint spike), the icon generator, and the check that a Debug build starts, run by hand rather than by the app |
 | `installer/` | The setup script, and the check script that verifies an install, upgrade, or uninstall on this machine |
 | `packaging/winget/` | The winget manifests, one folder per version, copied into `microsoft/winget-pkgs` to submit |
 | `specs/` | Feature specifications, technical plans, and task lists |
@@ -262,7 +262,13 @@ install. If a published file turns out to be wrong, release a new version instea
    `## [X.Y.Z] - YYYY-MM-DD` section.
 3. **Check the build.** Run `dotnet clean`, then `dotnet build` and `dotnet test`: no warnings, no
    failures. The clean matters, because an incremental build does not repeat warnings for
-   projects it did not rebuild.
+   projects it did not rebuild. Then check that the app starts, which the tests cannot show. Every
+   line must say `PASS`; three extra HUDs appear for about ten seconds:
+
+   ```
+   scripts\check-startup.ps1
+   ```
+
 4. **Commit and tag.** Commit the release, then tag that commit and push both:
 
    ```
