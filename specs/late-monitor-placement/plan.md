@@ -31,13 +31,16 @@ keeps only what needs Windows:
    that to `PanelReadout`, which sets a new `PlacementNotice` on `PanelContent` from Core's
    wording. The detail panel shows it the way it shows `SettingsNotice`.
 
-### Placement rules (unchanged at startup, now also after a change)
+### Placement rules (at startup, and now also after a change)
 
 | Saved position | Placed at | Away |
 |---|---|---|
 | none (first run) | top right of the primary work area, inset | no |
-| fits the bounding box of all monitors | snapped to an edge, then kept within the work area of the monitor nearest its corner | if its corner is on no monitor |
-| does not fit | top right of the primary work area, inset | yes |
+| corner on a monitor, or fits the bounding box of all monitors | snapped to an edge, then kept within the work area of the monitor nearest its corner | if its corner is on no monitor |
+| neither | top right of the primary work area, inset | yes |
+
+*Amended 2027-01-01 (issue #3): the corner being on a monitor is enough. The startup rule used the
+bounding box alone, so a HUD that outgrew its spot at the desktop's outer edge went to the top right.*
 
 "On a monitor" allows the snap distance, as `Fits` does, so a HUD parked flush with an edge whose
 corner sits a pixel outside after a font change is not reported as away.

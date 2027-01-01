@@ -84,6 +84,17 @@ These run in sequence: all touch the HUD window or what it calls.
       it was dropped, the line is gone, and the settings file holds the new spot
 - [x] Quit from the tray and relaunch: the HUD comes up at the saved spot
 - [ ] Final checkpoint recorded in `progress.md`; review findings resolved or deferred here
+      *Reviewed 2027-01-01: general code, error handling, tests and comments.*
+      - Resolved: a HUD that outgrew its spot at the desktop's outer edge went to the top right and
+        was reported as away (issue #3).
+      - Open: a spot on the edge shared by two monitors can go to the wrong one (issue #4); the
+        comments the review found inaccurate in `HudWindow.xaml.cs`; whether the old build's zero
+        window handle at startup, rather than a late monitor, caused the reported problem.
+      - Deferred: an unhandled exception still closes Bingo with nothing on screen; a failed or
+        partial monitor list is not retried until the next change; holding the button on the HUD
+        without moving it while it is placed again saves that placement as a drop; a HUD dropped
+        with its corner more than 16 units outside the desktop's left or top edge is still sent
+        to the top right and reported as away; the shell has no automated startup check.
 
 The sign-in check, the morning case this exists for, needs a release installed at sign-in and a
 restart. It is recorded under the 0.6.1 release in `progress.md`, not here.

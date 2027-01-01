@@ -11,7 +11,9 @@ namespace BingoHud.Core.Tests;
 /// The first group pins the rules the HUD window applied at startup before placement moved into
 /// Core, so that moving it changed nothing about where a HUD comes up: no saved spot goes to the
 /// top right of the primary monitor; a saved spot inside the box around every monitor is snapped
-/// to an edge and kept within the nearest monitor; anything else goes to the top right.
+/// to an edge and kept within the nearest monitor; anything else goes to the top right. One rule
+/// has changed since: a spot whose corner is on a monitor is used even when the HUD has outgrown
+/// the box.
 /// </para>
 /// <para>
 /// The second group is new: a HUD is away from its saved spot when that spot's corner is on no
@@ -129,6 +131,28 @@ public class PlaceTests
         var placed = HudPlacement.Place(new HudPosition(2000, 100), Width, Height, [Primary, portrait]);
 
         Assert.Equal(new HudPosition(1920 - Width, 100), placed.Position);
+    }
+
+    [Fact]
+    public void AHudThatOutgrewItsSpotAtTheRightEdgeStaysFlushWithThatEdge()
+    {
+        // Dropped flush right at 220 wide, then the text grew by 20, more than the snap distance.
+        var saved = new HudPosition(1920 - Width, 100);
+
+        var placed = HudPlacement.Place(saved, Width + 20, Height, SideBySide);
+
+        Assert.Equal(new Placement(new HudPosition(1920 - Width - 20, 100), AwayFromSaved: false), placed);
+    }
+
+    [Fact]
+    public void AHudThatOutgrewItsSpotAtTheBottomEdgeStaysFlushWithThatEdge()
+    {
+        // On the left monitor, which has no taskbar to leave room below the work area.
+        var saved = new HudPosition(-1000, 1080 - Height);
+
+        var placed = HudPlacement.Place(saved, Width, Height + 20, SideBySide);
+
+        Assert.Equal(new Placement(new HudPosition(-1000, 1080 - Height - 20), AwayFromSaved: false), placed);
     }
 
     // Away.
