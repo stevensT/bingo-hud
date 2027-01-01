@@ -32,6 +32,41 @@ public class NearestMonitorTests
     }
 
     [Fact]
+    public void APointOnASeamBelongsToTheMonitorThatContainsItWhateverTheOrder()
+    {
+        // Each point is on the right edge of one monitor and the left edge of the next. Windows
+        // lists monitors in an order of its own, so the answer must not depend on it.
+        IReadOnlyList<DisplayMonitor> leftToRight = [ReportedDesk.Strip, ReportedDesk.Portrait, ReportedDesk.Main];
+        IReadOnlyList<DisplayMonitor> rightToLeft = [ReportedDesk.Main, ReportedDesk.Portrait, ReportedDesk.Strip];
+
+        foreach (var monitors in new[] { leftToRight, rightToLeft })
+        {
+            Assert.Equal(ReportedDesk.Portrait, HudPlacement.NearestMonitor(-1080, 1000, monitors));
+            Assert.Equal(ReportedDesk.Main, HudPlacement.NearestMonitor(0, 1000, monitors));
+        }
+    }
+
+    [Fact]
+    public void APointOnTheSeamOfStackedMonitorsBelongsToTheLowerOneWhateverTheOrder()
+    {
+        var upper = new DisplayMonitor(new ScreenArea(0, -100, 100, 100), new ScreenArea(0, -100, 100, 100), IsPrimary: false);
+        var lower = new DisplayMonitor(new ScreenArea(0, 0, 100, 100), new ScreenArea(0, 0, 100, 100), IsPrimary: true);
+
+        Assert.Equal(lower, HudPlacement.NearestMonitor(50, 0, [upper, lower]));
+        Assert.Equal(lower, HudPlacement.NearestMonitor(50, 0, [lower, upper]));
+    }
+
+    [Fact]
+    public void APointBelowAShortMonitorBelongsToTheCloserTallOne()
+    {
+        var shorter = new DisplayMonitor(new ScreenArea(0, 0, 100, 100), new ScreenArea(0, 0, 100, 100), IsPrimary: true);
+        var taller = new DisplayMonitor(new ScreenArea(100, 0, 100, 300), new ScreenArea(100, 0, 100, 300), IsPrimary: false);
+
+        // 100 below the short monitor, 10 left of the tall one.
+        Assert.Equal(taller, HudPlacement.NearestMonitor(90, 200, [shorter, taller]));
+    }
+
+    [Fact]
     public void TheSavedSpotIsOnThePortraitMonitorWhenItIsConnected()
     {
         var spot = ReportedDesk.SavedSpot;

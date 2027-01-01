@@ -166,6 +166,13 @@ public static class HudPlacement
 
         foreach (var monitor in monitors)
         {
+            // Asked before distance: a point on a shared edge is at distance zero from both
+            // monitors, and only one of them contains it.
+            if (Contains(monitor.Bounds, x, y))
+            {
+                return monitor;
+            }
+
             var distance = DistanceSquared(x, y, monitor.Bounds);
             if (distance < nearestDistance)
             {
@@ -177,21 +184,19 @@ public static class HudPlacement
         return nearest;
     }
 
+    /// <summary>Whether a point is inside the area: left and top edges included, right and bottom not.</summary>
+    private static bool Contains(ScreenArea area, double x, double y) =>
+        x >= area.Left && x < area.Left + area.Width
+        && y >= area.Top && y < area.Top + area.Height;
+
     /// <summary>
-    /// Zero for a point inside the area, its left and top edges included and its right and
-    /// bottom ones not; otherwise the squared straight-line distance to the area's nearest edge
-    /// or corner. Squared, because only the order matters.
+    /// The squared straight-line distance from a point outside the area to its nearest edge or
+    /// corner. Squared, because only the order matters.
     /// </summary>
     private static double DistanceSquared(double x, double y, ScreenArea area)
     {
         var right = area.Left + area.Width;
         var bottom = area.Top + area.Height;
-
-        var inside = x >= area.Left && x < right && y >= area.Top && y < bottom;
-        if (inside)
-        {
-            return 0;
-        }
 
         var dx = x < area.Left ? area.Left - x : x >= right ? x - right : 0;
         var dy = y < area.Top ? area.Top - y : y >= bottom ? y - bottom : 0;

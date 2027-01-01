@@ -101,9 +101,9 @@ public partial class HudWindow : Window
             _hwnd = new WindowInteropHelper(this).Handle;
             NativeMethods.SetClickThrough(_hwnd, on: true);
             _cursorWatch.Start();
-            // Here, not in Loaded: Loaded can come first, while there is no handle to hook. A
-            // change this early still places a HUD that has its size, since the settle timer
-            // runs at a lower priority than Loaded.
+            // Here, not in Loaded: Loaded can come first, before _hwnd is stored. A change this
+            // early is still placed after Loaded, since the settle timer waits a second and runs
+            // at a lower priority.
             HwndSource.FromHwnd(_hwnd).AddHook(WatchMonitors);
         };
         _cursorWatch.Tick += (_, _) => WatchCursor();
@@ -448,10 +448,10 @@ public partial class HudWindow : Window
     {
         // deferred: physical pixels scaled through this window's DPI transform. The app declares
         // no per-monitor DPI awareness, so that transform is the system scale; a second monitor
-        // at a different scale gets rectangles that are off by the ratio. A PerMonitorV2
-        // manifest, verified on a mixed-DPI desk, lifts it.
+        // at a different scale gets rectangles that are off by the ratio. Lifting it takes a
+        // PerMonitorV2 manifest and a conversion per monitor, verified on a mixed-DPI desk.
         var source = PresentationSource.FromVisual(this)
-            ?? throw new InvalidOperationException("The HUD has no window handle yet; the monitors were asked before SourceInitialized.");
+            ?? throw new InvalidOperationException("The HUD is not on screen; the monitors were asked before it was shown or after it closed.");
         var toUnits = source.CompositionTarget.TransformFromDevice;
 
         ScreenArea InUnits(int left, int top, int right, int bottom)
