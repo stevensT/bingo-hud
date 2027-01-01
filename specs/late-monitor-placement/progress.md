@@ -17,6 +17,12 @@ the strip display is present.
 
 Baseline before any change: 1747 pass.
 
+## 2027-01-01: the 0.6.1 release
+
+- A patch: bug fixes only, and no source is read differently.
+- Still to check once it is installed: restart, and see that the HUD comes up at its saved spot
+  after sign-in with no drag.
+
 ## 2027-01-01: the reported problem happens without a late monitor
 
 - The installed 0.6.0, opened by hand at 13:44 with all three monitors connected, came up at left 0,

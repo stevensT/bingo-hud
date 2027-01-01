@@ -11,6 +11,11 @@ session logs, anything below `1.0.0` should be treated as liable to break when e
 
 ## [Unreleased]
 
+## [0.6.1] - 2027-01-01
+
+Fixes for where the HUD sits when you use more than one monitor, or park it at the edge of the
+desktop.
+
 ### Fixed
 - The HUD now comes up where you left it when that is on a monitor other than the main one.
   Before, Bingo could start with the HUD at the edge of the main monitor instead, even with every
