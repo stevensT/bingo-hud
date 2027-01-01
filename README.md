@@ -10,8 +10,8 @@ the interruption you were trying to avoid. Bingo keeps the answer in peripheral 
 arrives before it matters.
 
 **Status:** in daily use, and still versioned 0.x while the sources it reads stay undocumented.
-Download the latest version from the [Releases page](https://github.com/stevensT/bingo-hud/releases);
-[`CHANGELOG.md`](CHANGELOG.md) lists what each version adds.
+[Installing](#installing) covers how to get it, and [`CHANGELOG.md`](CHANGELOG.md) lists what each
+version adds.
 
 ## What it shows
 
@@ -88,12 +88,40 @@ and stores or sends nothing else from them. There is no telemetry. The
   - **Codex:** Codex installed, signed in with a ChatGPT plan, and used on this machine. Codex
     paid for by API key has no usage windows, so there is nothing for Bingo to show.
 
+## Installing
+
+With winget, the package manager built into Windows, in PowerShell or any terminal:
+
+```
+winget install --id stevensT.Bingo --exact
+```
+
+Then open **Bingo** from the Start menu. A new install through winget does not start Bingo when
+you sign in.
+
+To choose that, download `Bingo-X.Y.Z-setup.exe` from the
+[Releases page](https://github.com/stevensT/bingo-hud/releases) and run it instead. It is the same
+setup program winget uses, and it offers **Start Bingo when I sign in**. Neither way needs
+administrator rights.
+
+To upgrade to a newer version later:
+
+```
+winget upgrade --id stevensT.Bingo --exact
+```
+
+If Bingo is running, the upgrade closes it and starts it again. Your settings, the HUD's position,
+and your sign-in choice are kept.
+
+The Releases page also has Bingo as a standalone exe that needs no installing.
+
 ## Removing Bingo
 
-If you installed it with the setup program, uninstall it from **Settings > Apps > Installed
-apps**. That closes Bingo if it is running and removes the app, its Start menu entry, and the
-sign-in shortcut. Your settings stay in `%LOCALAPPDATA%\Bingo`, so reinstalling puts the HUD back
-where you left it. To remove them as well, delete that folder after uninstalling. In PowerShell:
+If you installed it with winget or the setup program, uninstall it from **Settings > Apps >
+Installed apps**, or run `winget uninstall --id stevensT.Bingo --exact`. Either one closes Bingo if
+it is running and removes the app, its Start menu entry, and the sign-in shortcut. Your settings
+stay in `%LOCALAPPDATA%\Bingo`, so reinstalling puts the HUD back where you left it. To remove them
+as well, delete that folder after uninstalling. In PowerShell:
 
 ```
 Remove-Item "$env:LOCALAPPDATA\Bingo" -Recurse

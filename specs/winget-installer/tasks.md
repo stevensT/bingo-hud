@@ -146,7 +146,7 @@ as given in `plan.md` under Interfaces.
       script does not look for a machine-wide entry or an entry found only by its `_is1` key, or
       confirm the uninstaller file exists. Rejected: "`Scope: user` untried through winget"; 4.3
       and 4.4 installed and upgraded through winget with the same manifest fields.*
-- [~] 5.4 Submit: fork `microsoft/winget-pkgs`, copy the manifest to
+- [x] 5.4 Submit: fork `microsoft/winget-pkgs`, copy the manifest to
       `manifests/s/stevensT/Bingo/0.4.0/`, open the pull request **(Trevor)**. Record the PR link
       here, and any pipeline findings and their fixes. *Amended 2026-10-13: 0.3.0 is never
       submitted. The 0.3.0 review fixes shipped as 0.4.0 before the submission, so the first
@@ -160,11 +160,20 @@ as given in `plan.md` under Interfaces.
       repository admin, and it was assigned to a moderator at 18:01. The validation guide does
       not list `Policy-Test-1.2` and the pull request gives no reason, so what triggered it is
       unknown. No author action was asked for.*
+      *Done 2026-12-31: 0.6.0 is the first version in winget, through
+      https://github.com/microsoft/winget-pkgs/pull/477965. The 0.4.0 pull request and the 0.5.0 one
+      (#464137) were closed unmerged on 2026-11-12 in its favor, because both versions can fail to
+      read Claude's usage response on accounts with a per-model weekly cap. Findings and fixes are
+      in progress, same date.*
 - [ ] 5.5 After the PR merges: on a machine or Windows Sandbox that has never had Bingo,
       `winget install stevensT.Bingo` with no local manifest, then `-Expect Installed`. (AC-15)
       Then, on this machine, `winget list stevensT.Bingo` shows the installed 0.4.0 by its package
       ID, which is the link `winget upgrade` depends on. (AC-13) *Added 2026-10-08, moved from 4.3.
-      Amended 2026-10-13 to 0.4.0, as 5.4.*
+      Amended 2026-10-13 to 0.4.0, as 5.4. Amended 2027-01-01: the version in winget is 0.6.0, so
+      both checks are against 0.6.0.*
+      *2027-01-01: the second half is done. `winget list --id stevensT.Bingo --exact` shows 0.6.0
+      with source `winget`, and the check script passes. Still open: the install on a machine that
+      has never had Bingo. Windows Sandbox is not installed on this machine.*
 
 - [x] 5.6 Make the setup close a running Bingo itself, so an install or upgrade run by winget does
       not depend on Restart Manager. *Added 2026-10-14, Trevor's call, after the winget install
@@ -202,7 +211,8 @@ as given in `plan.md` under Interfaces.
 
 ## Build Verification
 
-- [ ] BV.1 `dotnet clean` then `dotnet build`: 0 warnings, 0 errors.
-- [ ] BV.2 `dotnet test`: full suite, no failures, no unexplained skips.
-- [ ] BV.3 The installer builds from a clean checkout by following the README alone.
+- [x] BV.1 `dotnet clean` then `dotnet build`: 0 warnings, 0 errors. *2027-01-01.*
+- [x] BV.2 `dotnet test`: full suite, no failures, no unexplained skips. *2027-01-01: 1786 pass.*
+- [x] BV.3 The installer builds from a clean checkout by following the README alone. *2027-01-01,
+      on a machine that already had the SDK and Inno Setup.*
 - [ ] BV.4 Final checkpoint: all green, every acceptance criterion met, recorded in `progress.md`.

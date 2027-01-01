@@ -1,11 +1,35 @@
 # Installer and winget — Progress
 
-updated: 2026-10-14
-status: Phases 1 to 4 complete (3.1 closed); Phase 5 in progress (5.2 done, 5.1, 5.3 and 5.6 done, 5.4 open as microsoft/winget-pkgs#452730, 0.4.0 manifest written and validated)
-blockers: none
-next_session: follow microsoft/winget-pkgs#452730 (5.4): it needs Trevor's CLA, then the
-validation pipeline and a moderator. Then 5.5 after the merge, and BV.1 to BV.4. Bingo 0.4.0 is installed by the upgrade test, starts at sign-in, and is the daily
-copy; local manifests were turned on 2026-10-14 for the download check.
+updated: 2027-01-01
+status: Phases 1 to 4 complete; Phase 5 complete except the clean-machine install in 5.5; BV.1 to BV.3 done
+blockers: 5.5 needs a machine or Windows Sandbox that has never had Bingo
+next_session: the clean-machine half of 5.5 (AC-9, AC-15), then the final checkpoint, BV.4.
+
+## 2027-01-01: after the merge (5.5 in part, BV.1 to BV.3)
+
+- `winget show --id stevensT.Bingo` finds 0.6.0 in the public source. `winget list` links the copy
+  installed on this machine to the package ID, which `winget upgrade` depends on (AC-13). An
+  upgrade from the public source is untried until a second version is listed.
+- `check-install.ps1 -Expect Installed -Version 0.6.0 -StartsAtSignIn`: all ten checks pass.
+- AC-10 met: the SHA-256 winget lists, `340aef55…ef86`, is the one GitHub reports for
+  `Bingo-0.6.0-setup.exe` on the release.
+- The three merged manifest files match `packaging/winget/stevensT.Bingo/0.6.0`, `PrivacyUrl`
+  included, so the next version can be copied from that folder.
+- BV.1 and BV.2: `dotnet clean`, `dotnet build` with 0 warnings and 0 errors, 1786 tests pass, 0
+  fail, 0 skip.
+- BV.3: a fresh clone of `54906bc`, with the README's self-contained publish and setup commands,
+  built `Bingo-0.6.0-setup.exe` (69,189,150 bytes). It was not run.
+- README: an Installing section with the winget commands, and winget added to Removing Bingo.
+
+## 2026-12-31: 0.6.0 accepted into winget (5.4)
+
+- microsoft/winget-pkgs#477965 was opened 2026-11-12 and merged 2026-12-31 04:26 UTC. The publish
+  pipeline succeeded at 07:15 UTC.
+- The `Policy-Test-1.2` label on the 0.4.0 and 0.5.0 pull requests was a false positive: the brand
+  check matched "ESET" inside "resets" in the short description. A moderator waived it on both.
+- On 2026-12-31 a moderator asked for a privacy policy covering credential and log access, local
+  storage, network destinations, retention and deletion, and telemetry. `PRIVACY.md` was published
+  and added to the manifest as `PrivacyUrl`; the setup did not change.
 
 ## 2026-10-14: 3.1 closed, and the release checklist (5.1)
 
