@@ -12,12 +12,13 @@ session logs, anything below `1.0.0` should be treated as liable to break when e
 ## [Unreleased]
 
 ### Fixed
+- The HUD now comes up where you left it when that is on a monitor other than the main one.
+  Before, Bingo could start with the HUD at the edge of the main monitor instead, even with every
+  monitor connected.
 - The HUD now goes back to where you left it when a monitor connects after Bingo has started.
-  Before, if Bingo started at sign-in before one of your monitors was connected, it moved the
-  HUD onto another monitor and left it there for the day. Bingo now places the HUD again
-  whenever the monitors change, and the detail panel says so while the HUD is away from its
-  spot because that spot's monitor is not connected. Your saved spot is never changed by
-  this; only dragging the HUD changes it.
+  Bingo places the HUD again whenever the monitors change, and the detail panel says so while the
+  HUD is away from its spot because that spot's monitor is not connected. Your saved spot is never
+  changed by this; only dragging the HUD changes it.
 - A HUD parked at the outer right or bottom edge of your desktop now stays there when its text has
   grown since you dropped it. Before, it could come up at the top right of the main monitor
   instead.

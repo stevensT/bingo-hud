@@ -1,9 +1,9 @@
 # Late Monitor Placement — Progress
 
 updated: 2027-01-01
-status: checks by hand passed after a startup crash was fixed (issue #1); review and final checkpoint pending
+status: checks by hand passed; reviewed, with issues #1, #3 and #4 fixed; final checkpoint pending
 blockers: none
-next_session: review the feature, then the final checkpoint in tasks.md, then 0.6.1
+next_session: the final checkpoint in tasks.md, then 0.6.1
 
 ## How it was found
 
@@ -16,6 +16,21 @@ HUD saved at (-347, 1511) at exactly the reported spot only if the portrait moni
 the strip display is present.
 
 Baseline before any change: 1747 pass.
+
+## 2027-01-01: the reported problem happens without a late monitor
+
+- The installed 0.6.0, opened by hand at 13:44 with all three monitors connected, came up at left 0,
+  top 1050. The saved spot was left -408, top 1050, on the portrait monitor, last written at 13:33.
+  That is the reported symptom: the main monitor's left edge, at the saved height.
+- The likely cause is the one behind issue #1. 0.6.0 placed the HUD in `Loaded` and looked up its
+  monitor from the window handle stored in `SourceInitialized`. When `Loaded` comes first the handle
+  is zero, the window's corner reads as (0, 0), and the HUD is kept within the monitor there. This
+  was worked out from the code and fits what was seen; it was not traced in 0.6.0 itself.
+- "How it was found" below says relaunching by hand put the HUD back. It did not this time. Why it
+  did then is unknown.
+- The new code looks the monitor up from the saved spot, not the handle, so it covers this and a late
+  monitor. Relaunches of the fixed build put the HUD back on the portrait monitor. The sign-in check
+  with 0.6.1 installed is still the real test.
 
 ## 2027-01-01: the checks by hand, and a startup crash
 

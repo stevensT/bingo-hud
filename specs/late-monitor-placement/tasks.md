@@ -88,9 +88,9 @@ These run in sequence: all touch the HUD window or what it calls.
       - Resolved: a HUD that outgrew its spot at the desktop's outer edge went to the top right and
         was reported as away (issue #3). A spot on the edge shared by two monitors could go to the
         wrong one, depending on the order Windows listed them (issue #4). The comments the review
-        found inaccurate were corrected.
-      - Open: whether the old build's zero window handle at startup, rather than a late monitor,
-        caused the reported problem.
+        found inaccurate were corrected. 0.6.0 misplaces the HUD at startup with every monitor
+        connected, so a late monitor is not needed for the reported problem; see `progress.md`,
+        2027-01-01. The changelog was corrected.
       - Deferred: an unhandled exception still closes Bingo with nothing on screen; a failed or
         partial monitor list is not retried until the next change; holding the button on the HUD
         without moving it while it is placed again saves that placement as a drop; a HUD dropped
