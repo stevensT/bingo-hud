@@ -1,9 +1,9 @@
 # Late Monitor Placement — Progress
 
-updated: 2026-11-11
-status: Phase 2 checkpoint passed; checks by hand pending
+updated: 2027-01-01
+status: checks by hand passed after a startup crash was fixed (issue #1); review and final checkpoint pending
 blockers: none
-next_session: continue from the first incomplete task in tasks.md
+next_session: review the feature, then the final checkpoint in tasks.md, then 0.6.1
 
 ## How it was found
 
@@ -16,6 +16,24 @@ HUD saved at (-347, 1511) at exactly the reported spot only if the portrait moni
 the strip display is present.
 
 Baseline before any change: 1747 pass.
+
+## 2027-01-01: the checks by hand, and a startup crash
+
+- The first launch of the Debug build crashed before the HUD appeared, and so did the next two:
+  `ArgumentException: Hwnd of zero is not valid`, from the change hook attached in `Loaded`.
+  `Loaded` can be raised before `SourceInitialized`, where the handle is stored. Logged as issue #1.
+  No release carries it.
+- Fixed by attaching the hook in `SourceInitialized`. This replaces the Phase 2 note that put it on
+  `Loaded`. A change that early is still placed after `Loaded`, because the settle timer waits a
+  second and runs at a lower priority.
+- No automated test was added: the test project references Core only and cannot open a window. The
+  failing case was the three crashes; the passing one is two launches of the fixed build, with no
+  crash logged since.
+- After the fix: `dotnet clean`, `dotnet build` with 0 warnings and 0 errors, 1786 tests pass.
+- All five checks passed on the fixed build. Disconnecting the portrait monitor moved the HUD to the
+  main monitor in one move with the placement line in the panel, and reconnecting it put the HUD
+  back and cleared the line. The settings file was byte-identical before and after. A drag on the
+  main monitor while it was disconnected was saved, and held after reconnecting and after a relaunch.
 
 ## Checkpoints
 

@@ -101,6 +101,10 @@ public partial class HudWindow : Window
             _hwnd = new WindowInteropHelper(this).Handle;
             NativeMethods.SetClickThrough(_hwnd, on: true);
             _cursorWatch.Start();
+            // Here, not in Loaded: Loaded can come first, while there is no handle to hook. A
+            // change this early still places a HUD that has its size, since the settle timer
+            // runs at a lower priority than Loaded.
+            HwndSource.FromHwnd(_hwnd).AddHook(WatchMonitors);
         };
         _cursorWatch.Tick += (_, _) => WatchCursor();
         Closed += (_, _) => _cursorWatch.Stop();
@@ -127,8 +131,6 @@ public partial class HudWindow : Window
             _readoutWatch.Start();
             // Only after placement: a resize before Loaded is layout settling, not text changing.
             SizeChanged += (_, _) => StayOnScreen();
-            // Also only after placement, so a change before it cannot place a HUD with no size.
-            HwndSource.FromHwnd(_hwnd).AddHook(WatchMonitors);
         };
         _monitorWatch.Tick += (_, _) =>
         {
