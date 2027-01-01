@@ -73,16 +73,16 @@ These run in sequence: all touch the HUD window or what it calls.
 
 - [x] `dotnet clean`, then `dotnet build` with zero warnings
 - [x] `dotnet test`, all passing
-- [ ] Run the Debug build with all three monitors connected: the HUD comes up at its saved spot,
+- [x] Run the Debug build with all three monitors connected: the HUD comes up at its saved spot,
       and the panel shows no placement line
-- [ ] In Windows display settings, disconnect the portrait monitor: within a couple of seconds
+- [x] In Windows display settings, disconnect the portrait monitor: within a couple of seconds
       the HUD moves onto a connected monitor and the panel shows the placement line; the settings
       file's position and time are unchanged
-- [ ] Reconnect it: the HUD returns to the portrait monitor's right edge, the line goes, and the
+- [x] Reconnect it: the HUD returns to the portrait monitor's right edge, the line goes, and the
       settings file is still unchanged
-- [ ] Disconnect again, drag the HUD somewhere on the main monitor, reconnect: the HUD stays where
+- [x] Disconnect again, drag the HUD somewhere on the main monitor, reconnect: the HUD stays where
       it was dropped, the line is gone, and the settings file holds the new spot
-- [ ] Quit from the tray and relaunch: the HUD comes up at the saved spot
+- [x] Quit from the tray and relaunch: the HUD comes up at the saved spot
 - [ ] Final checkpoint recorded in `progress.md`; review findings resolved or deferred here
 
 The sign-in check, the morning case this exists for, needs a release installed at sign-in and a
