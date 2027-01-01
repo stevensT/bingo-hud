@@ -18,6 +18,9 @@ session logs, anything below `1.0.0` should be treated as liable to break when e
   whenever the monitors change, and the detail panel says so while the HUD is away from its
   spot because that spot's monitor is not connected. Your saved spot is never changed by
   this; only dragging the HUD changes it.
+- A HUD parked at the outer right or bottom edge of your desktop now stays there when its text has
+  grown since you dropped it. Before, it could come up at the top right of the main monitor
+  instead.
 
 ## [0.6.0] - 2026-11-11
 

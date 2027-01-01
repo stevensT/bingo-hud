@@ -41,10 +41,10 @@ public static class HudPlacement
     ///
     /// <para>
     /// With no saved spot, the HUD goes to the top right of the primary work area. A saved spot
-    /// that <see cref="Fits"/> the box around every monitor is snapped to an edge and kept
-    /// within the work area of the monitor nearest its corner. Any other saved spot goes to the
-    /// top right too. These are the rules the HUD window applied at startup before they moved
-    /// here.
+    /// whose corner is on a monitor, or that <see cref="Fits"/> the box around every monitor, is
+    /// snapped to an edge and kept within the work area of the monitor nearest its corner. Any
+    /// other saved spot goes to the top right too. The corner is enough on its own, because a
+    /// HUD whose text grew since it was dropped can overhang the box from a connected monitor.
     /// </para>
     /// <para>
     /// The placement is away from the saved spot when that spot's corner is on no connected
@@ -61,7 +61,7 @@ public static class HudPlacement
             throw new ArgumentException("There is nowhere to place the HUD without any monitors.", nameof(monitors));
         }
 
-        if (saved is { } spot && Fits(spot, width, height, BoxAround(monitors)))
+        if (saved is { } spot && (IsOnAMonitor(spot, monitors) || Fits(spot, width, height, BoxAround(monitors))))
         {
             var work = NearestMonitor(spot.Left, spot.Top, monitors).WorkArea;
             var placed = KeepWithin(EdgeSnap.Snap(spot, width, height, work), width, height, work);
@@ -105,7 +105,7 @@ public static class HudPlacement
     /// <para>
     /// The snapping allowance is for a HUD parked flush with an edge, which is the common case:
     /// a font or DPI change between runs can widen it by a pixel, and that is not a missing
-    /// monitor. The shell snaps what it restores, so the overshoot is pulled back flush.
+    /// monitor. <see cref="Place"/> snaps a saved spot, so the overshoot is pulled back flush.
     /// </para>
     /// <para>
     /// The screen area is the bounding box of all monitors, so a position in the gap between
